@@ -1,0 +1,109 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { motion } from "framer-motion";
+import { Search, ArrowRight } from "lucide-react";
+import LanguageSelector from "@/components/LanguageSelector";
+import InstallPWA from "@/components/InstallPWA";
+import kaamsetuLogo from "@/assets/kaamsetu-logo.png";
+
+const Landing = () => {
+  const navigate = useNavigate();
+  const { setSelectedRole, user, isAuthenticated, loading } = useAuth();
+  const { t } = useLanguage();
+
+  useEffect(() => {
+    if (!loading && isAuthenticated && user) {
+      const target = user.role === "worker" ? "/worker/dashboard" : "/customer/dashboard";
+      navigate(target, { replace: true });
+    }
+  }, [loading, isAuthenticated, user, navigate]);
+
+  // Show loading while checking auth to prevent flash of landing page
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
+  // If authenticated, don't render landing (redirect is happening)
+  if (isAuthenticated && user) {
+    return null;
+  }
+
+  const handleRole = (role: "worker" | "customer") => {
+    setSelectedRole(role);
+    navigate("/auth/signin");
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center gradient-hero p-4 relative">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <InstallPWA />
+        <LanguageSelector compact />
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="text-center mb-12"
+      >
+        <div className="flex items-center justify-center gap-3 mb-4">
+          <img src={kaamsetuLogo} alt="KaamSetu Logo" className="w-14 h-14 rounded-2xl" />
+          <h1 className="text-5xl md:text-7xl font-heading font-bold text-primary-foreground">
+            KaamSetu
+          </h1>
+        </div>
+        <p className="text-primary-foreground/80 text-lg md:text-xl max-w-md mx-auto">
+          {t("landing.tagline")}
+        </p>
+      </motion.div>
+
+      <div className="flex flex-col sm:flex-row gap-6 w-full max-w-lg">
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+          className="flex-1"
+        >
+          <button
+            onClick={() => handleRole("worker")}
+            className="w-full glass-card rounded-2xl p-8 text-center hover:scale-105 transition-transform duration-300 group cursor-pointer"
+          >
+            <div className="w-16 h-16 rounded-xl gradient-primary mx-auto mb-4 flex items-center justify-center">
+              <img src={kaamsetuLogo} alt="Worker" className="w-10 h-10 rounded-lg" />
+            </div>
+            <h2 className="text-xl font-heading font-bold text-card-foreground mb-2">{t("landing.worker")}</h2>
+            <p className="text-muted-foreground text-sm mb-4">{t("landing.workerDesc")}</p>
+            <ArrowRight className="w-5 h-5 mx-auto text-primary group-hover:translate-x-1 transition-transform" />
+          </button>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4, duration: 0.5 }}
+          className="flex-1"
+        >
+          <button
+            onClick={() => handleRole("customer")}
+            className="w-full glass-card rounded-2xl p-8 text-center hover:scale-105 transition-transform duration-300 group cursor-pointer"
+          >
+            <div className="w-16 h-16 rounded-xl gradient-accent mx-auto mb-4 flex items-center justify-center">
+              <Search className="w-8 h-8 text-accent-foreground" />
+            </div>
+            <h2 className="text-xl font-heading font-bold text-card-foreground mb-2">{t("landing.customer")}</h2>
+            <p className="text-muted-foreground text-sm mb-4">{t("landing.customerDesc")}</p>
+            <ArrowRight className="w-5 h-5 mx-auto text-accent group-hover:translate-x-1 transition-transform" />
+          </button>
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+export default Landing;
